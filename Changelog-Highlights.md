@@ -9,6 +9,35 @@
 
 ---
 
+## [Unreleased] — environment propagation + wiring verification
+
+**Focus:** custom `CAIRN_HOME` installs work end-to-end — the root cause of
+[#70](https://github.com/tanlnm512/cairn/issues/70), where a client-spawned
+server silently resolved an empty default store.
+
+- **Every generated integration now carries the store location**: stdio MCP
+  registrations embed `env.CAIRN_HOME` across all nine client shapes (the
+  Claude global-scope registration uses the verified `claude mcp add -e`
+  form), generated hook commands and the git post-commit template embed the
+  assignment, and the LaunchAgent plist propagates it to the SSE daemon.
+  Default-home installs generate **byte-identical** configs.
+- **Missing stores fail loudly**: the error names the resolved path, the env
+  resolution chain, and the remediation — on both the server boot and CLI
+  paths — instead of a raw `sqlite3.OperationalError`.
+- **Two verification layers**: `cairn install-agents` spawn-verifies every
+  written stdio registration (per-client PASS/FAIL naming both stores on
+  mismatch), and `cairn doctor` gains a tenth `environment` check (store
+  existence, registration consistency with mixed severity, platform/transport
+  supportability, binary coherence). `cairn config --json` is a new
+  read-only resolution probe.
+- A changed-`CAIRN_HOME` reinstall now refreshes stale env in the
+  zcode/opencode/kilo config shapes.
+
+Spec-driven build: `specs/archive/2026-08-28-env-propagation/` (23 tasks,
+6 phases). Tests: 2602 passed.
+
+---
+
 ## 0.6.1 (2026-08-07) — post-audit hardening
 
 **Focus:** no API changes. Two threads of work landed:

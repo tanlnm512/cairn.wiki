@@ -58,7 +58,7 @@ SQLite (.kg) + .knowledge/ markdown bundle, under ~/.cairn/<workspace-key>/
 | Change build / update behavior | `src/cairn/graph/` | `builder.py` (full build), `incremental.py` (`cairn update`), `dataflow.py` + `traversal.py` (derived indexes) |
 | Work on memory / scoring | `src/cairn/memory/` | `scoring.py` (7 signals), `promotion.py` (raw→drafts→tribal→archived, recall), `store.py` |
 | Tweak compass / wiki generation | `src/cairn/compass/`, `src/cairn/wiki/` | `generator.py`, `critic.py` (fact-check gate) |
-| Wire a new AI client | `src/cairn/agent_install/clients/` | one module per client; register in `_common.py:CLIENTS` |
+| Wire a new AI client | `src/cairn/agent_install/clients/` | one module per client; register in `_common.py:CLIENTS`; fold `paths.cairn_home_env()` into the config shape (env-propagation contract) and add an env comparison to `merge._already_installed` for the new shape |
 | Add an install hook | `src/cairn/hooks/` + `agent_install/clients/<name>.py` | `claude_hooks.py` (PostToolUse → `cairn update`, Stop → `memory capture`) |
 
 ---
@@ -77,7 +77,7 @@ SQLite (.kg) + .knowledge/ markdown bundle, under ~/.cairn/<workspace-key>/
 | `knowledge/` | The OKF business-doc store. | `store.py`, `workflow.py` (`doc_type="workflow"`) |
 | `okf/` | Open Knowledge Format: concept + front-matter + conformance + provenance. | `concept.py`, `conformance.py` |
 | `llm/` | **Task queue** — the only LLM boundary. | `tasks.py` (kinds, lifecycle), `client.py` (`FileQueueBackend`) |
-| `agent_install/` | Install into AI clients (7 today). | `clients/` (one module each), `_common.py` (`_INSTRUCTIONS_BODY` template), `detect.py`, `merge.py` |
+| `agent_install/` | Install into AI clients (9 today). | `clients/` (one module each), `_common.py` (`_INSTRUCTIONS_BODY` template, `cairn_home_env()` wiring, install-time verification), `detect.py`, `merge.py` |
 | `agent_integration/` | The shipped skill + commands + Cursor rules. | `skill/SKILL.md`, `skill/references/*.md` (must stay accurate) |
 | `hooks/` | post-commit / PostToolUse / session-end hooks. | `claude_hooks.py` (the live entrypoint), `git_hooks.py` |
 | `retrieval/` | Retriever / Fusion / Reranker **protocol** layer (not FTS itself). | `protocols.py`, `vector_scan.py` |

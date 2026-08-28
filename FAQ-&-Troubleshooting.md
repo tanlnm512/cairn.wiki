@@ -29,7 +29,9 @@ detected clients).
 
 ### Where does the graph live?
 Under `~/.cairn/<workspace-key>/` by default. Override with `CAIRN_HOME`,
-`CAIRN_DB` (graph), or `CAIRN_KNOWLEDGE` (the markdown bundle). See
+`CAIRN_DB` (graph), or `CAIRN_KNOWLEDGE` (the markdown bundle). With a
+custom `CAIRN_HOME`, generated agent registrations carry it automatically
+(re-run `cairn install-agents` after moving the store). See
 [configuration.md](https://github.com/tanlnm512/cairn/blob/main/docs/configuration.md).
 
 ### Can I move the `.kg` database between machines?
@@ -67,6 +69,29 @@ is documented in
 ---
 
 ## MCP / agents
+
+### The MCP client connects but the graph looks empty (custom `CAIRN_HOME`)
+This is the [#70](https://github.com/tanlnm512/cairn/issues/70) failure class:
+cairn resolves its store from the process environment, so a client-spawned
+server that doesn't inherit `CAIRN_HOME` silently resolves an empty default
+store instead of yours. As of the env-propagation change (post-0.16.0),
+`cairn install-agents` embeds `env.CAIRN_HOME` into every generated stdio
+registration (and hooks / the LaunchAgent plist carry it too), and a
+missing store fails with the resolved path + env chain instead of a raw
+sqlite error.
+
+**Fix on an older install:** re-run `cairn install-agents` with `CAIRN_HOME`
+set, then diagnose anything still miswired with:
+
+```bash
+cairn config --json   # what THIS environment resolves (4 paths, JSON)
+cairn doctor          # the `environment` check names client/store mismatches,
+                      # dead SSE endpoints, and platform limitations
+```
+
+On Linux with an SSE registration, expect a WARN: `cairn serve start` is
+macOS-only (launchd) — use stdio or run `cairn serve --port 9876` under a
+process supervisor.
 
 ### How many MCP tools are there?
 **27**, across 4 layers: graph (9), compass + knowledge base (5), memory (8),
