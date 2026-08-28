@@ -38,6 +38,115 @@ Spec-driven build: `specs/archive/2026-08-28-env-propagation/` (23 tasks,
 
 ---
 
+## 0.16.0 (2026-08-28) — embedding server backends
+
+**Focus:** embeddings via any OpenAI-compatible `/v1/embeddings` server —
+oMLX, Ollama, LM Studio, llama.cpp, vLLM — with zero torch in the cairn
+process. `CAIRN_EMBED_BACKEND` gains `server`/`omlx`/`ollama`; a parity gate
+(≥0.98 mean cosine on 16 stored chunks) verifies any producer switch before
+writing, so moving local bge-m3 to a server serving the same weights costs
+zero re-embeds. When a backend disappears, retrieval degrades in verified
+steps (same-server alias → parity-verified local → BM25/RRF hybrid, never
+hash) and every degradation fans out to logs, telemetry, an MCP footnote, a
+doctor entry, and a dashboard banner. New persistent
+`~/.cairn/config.json` (env > file > default, hot re-read) with dashboard
+Settings + Embeddings views, and expanded `cairn doctor` embed checks.
+
+## 0.15.0 (2026-08-27) — doc ingestion + the docs set rewrite
+
+- `cairn knowledge ingest` — staged multi-source ingestion: repo doc-tree
+  scans, fed markdown, and pdf/docx conversion (behind the new
+  `cairn[ingest]` extra), one parse/classify/stage path into an OKF outbox
+  with a dry-run manifest; `--ingest` executes, embeds, and verifies.
+- `install-agents` gains the **omp** CLI (MCP + two native subagent files).
+- The entire `docs/` set rewritten from a fresh code survey (agent-first,
+  every identifier verbatim from source); legacy docs and the old `specs/`
+  tree removed.
+
+## 0.14.x (2026-08-25/26) — client coverage, Kotlin, dashboard skin, ABI fixes
+
+- **Kotlin on the fwcd grammar**, vendored in-tree and compiled into
+  per-platform wheels (macOS arm64, manylinux ×2, Windows) — modern syntax
+  parses clean; musllinux and Intel macOS are deliberately not shipped
+  (upstream wheel gaps). The dashboard gets a GitNexus-inspired visual
+  overhaul with live typeahead graph search.
+- `install-agents` client/transport fixes: kilo + omp-shaped registrations
+  (0.14.4), SSE-by-default everywhere (0.14.3), zcode global scope writes
+  the file the CLI actually reads (0.14.3), agy gets its documented
+  `serverUrl` shape (0.14.4 — the previous entry was silently ignored).
+- Embed-deps robustness (0.14.1/0.14.2): per-interpreter-ABI shared-lib
+  dirs fix the unrepairable mixed-ABI corruption; quiet single-line
+  progress for install/model-download/upgrade instead of pages of noise.
+
+## 0.13.0 (2026-08-20) — dashboard becomes an operations console
+
+`cairn dashboard` grows from a graph window into a full console for months
+of recorded agent traffic: machine-wide workspaces launcher with live store
+switching, session-grouped tool-call chains, per-tool token estimates,
+time windows + keyset pagination (10.5k calls in budget), live auto-refresh,
+cross-view drill-downs, usage retention, CSV/JSON export, dark theme. MCP
+tool calls and CLI invocations are both recorded into `tool_metrics`.
+
+## 0.12.x (2026-08-17/18) — retrieval-quality campaign #2 (evidence, not defaults)
+
+`cairn eval` gains k-fold cross-validation; a cross-corpus DS-v2 ground
+truth (198 queries, seal-verified in CI) lands; IDF enrichment, RM3
+pseudo-relevance feedback, and multi-vector embeddings are measured for the
+first time. Multivector cleared DS-v1 targets but was refuted zero-shot on
+DS-v2 — nothing shipped, and the honest verdict lives in the unified
+ablation record. 0.12.1 restructured README + docs as a product surface.
+
+## 0.11.0 (2026-08-16) — performance across the whole arc
+
+Impact queries from the precomputed closure (20.9 ms → 0.1 ms p50); server
+connection pooling (11.7×) + model pre-warm (first semantic query 9.4 s →
+0.3 s); confidence-gated rerank; incremental `cairn update` maintains
+derived indexes (1,000-file single-file update 377 s → 9.7 s); live file
+watching with the `[watch]` extra (save → queryable in ~2 s); the
+agent-effort benchmark measures **99% fewer tool calls and 99.5% fewer
+tokens** vs a grep/read control. numpy became a core dependency.
+
+## 0.10.0 (2026-08-14) — observability & telemetry
+
+A local-only event pipeline (`events` + `build_runs` tables) gives every
+previously-silent degradation a durable signal; `cairn doctor` debuts with
+its health checks (now exit-code gateable), `cairn metrics --builds/
+--quality/--contention` trends, a redacted `cairn report` for bug reports,
+optional OTLP export (strictly opt-in), and the after-task `cairn doctor`
+step in the agent workflow. `make ci-local` replicates CI in a clean-room
+Apple `container` (no Docker).
+
+## 0.9.x (2026-08-11/13) — C#, C, C++ parsers; memory semantic recall
+
+Parser coverage jumps to **14 languages** (C# with namespaces and records,
+C with `typedef struct` and field-expression calls, C++ with templates and
+inheritance). `recall_memory` falls back to semantic similarity when
+lexical matching comes up empty; remaining MCP lock-contention gaps close;
+secret redaction covers `memory evolve`.
+
+## 0.8.0 (2026-08-11) — PHP, Ruby, and JSX references
+
+PHP (enums, nullsafe calls, constructor promotion) and Ruby (singleton
+methods, scoped classes, block-bearing calls) parsers land — 11 languages.
+The TS/JS parser now emits `references` edges for capitalized JSX elements,
+closing the biggest React blind spot (`cairn callers UserCard` previously
+missed ~half of real component usage). A deep parser audit fixes
+silent edge-drops in TS/JS variable initializers and Ruby calls.
+
+## 0.7.x (2026-08-10) — the verification contract; full-codebase audit
+
+0.7.0 repositions cairn around three machine-checked promises (every
+`exact` edge resolved; every doc symbol graph-verified by a deterministic
+critic; no LLM in the query path) and ships `cairn verify`, the
+`recall_memory` STALE flag, memory-triggered build hints, and
+`cairn download-reranker` (bge-reranker-base, auto-enabling). 0.7.1
+remediates a 10-defect audit — headliners: `record_memory` persisted
+secrets verbatim (now redacted at the shared chokepoint), and
+`semantic_search`'s RRF fusion silently never ran (a swallowed
+`AttributeError`).
+
+---
+
 ## 0.6.1 (2026-08-07) — post-audit hardening
 
 **Focus:** no API changes. Two threads of work landed:
