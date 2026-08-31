@@ -46,8 +46,7 @@ write the pages, the critic gates every word.
   callers/callees/impact rows into the symbol graph, full landing coverage of
   every sidebar view, and the mypy type check promoted to a hard CI gate.
 
-Spec-driven build: `specs/archive/2026-08-31-wiki-generation/` (20 tasks,
-9 phases, 18 recorded decisions). Tests: 2726 passed.
+Spec-driven build (task/decision records in git history).
 
 ---
 
@@ -73,8 +72,7 @@ server silently resolved an empty default store.
 - A changed-`CAIRN_HOME` reinstall now refreshes stale env in the
   zcode/opencode/kilo config shapes.
 
-Spec-driven build: `specs/archive/2026-08-28-env-propagation/` (23 tasks,
-6 phases). Tests: 2602 passed.
+Spec-driven build (task/decision records in git history).
 
 ## 0.16.0 (2026-08-28) — env propagation + embedding server backends
 
