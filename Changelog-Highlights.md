@@ -9,6 +9,15 @@
 
 ---
 
+## 0.16.2 (2026-08-31) — live mermaid in the wiki
+
+Wiki pages' ```mermaid fences now render as actual diagrams in the dashboard
+detail view — client-side mermaid.js (strict security level), degrading to
+the visible code block offline. No new Python dependency. Also: a
+second-boundary timestamp flake in the OKF round-trip tests is pinned.
+
+---
+
 ## 0.16.1 (2026-08-31) — project wiki generation
 
 **Focus:** cairn can now *grow* a wiki, not just report one — a port of the
