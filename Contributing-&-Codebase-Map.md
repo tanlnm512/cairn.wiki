@@ -29,7 +29,7 @@ same store.
 
 ```
         ┌─────────────────────────────────────────┐
-agents →│  MCP server (27 tools, stdio + SSE)     │← humans (cairn CLI)
+agents →│  MCP server (28 tools, stdio + SSE)     │← humans (cairn CLI)
         └─────────────────────────────────────────┘
                           │
    ┌──────────┬───────────┼───────────┬──────────┐
@@ -69,11 +69,11 @@ SQLite (.kg) + .knowledge/ markdown bundle, under ~/.cairn/<workspace-key>/
 |---|---|---|
 | `graph/` | **Core.** Scanner, builder, resolver, traversal, embeddings, derived indexes. ~9K LOC. | `builder.py` (build pipeline + SCIP merge), `incremental.py` (`cairn update`), `resolver.py` (resolution model), `schema.py` (migrations) |
 | `parsers/` | tree-sitter parsers per language + SCIP importer. 9 languages. | `_registry.py` (plugin scan), `scip_importer.py` (the `source='merged'` merge), `kotlin.py` (the `operator fun invoke` rewrite) |
-| `mcp_server/` | The agent-facing API. 27 tools across 4 `tools_*.py` modules. | `server.py:47` (tool-count assertion), `structured.py` (output models) |
-| `cli/` | The human-facing mirror. ~76 commands across groups. | `main.py` (registry), `agents.py` / `uninstall.py` (install), `compass.py` / `wiki.py` (critic-gated writes) |
+| `mcp_server/` | The agent-facing API. 28 tools across 5 `tools_*.py` modules. | `server.py:47` (tool-count assertion), `structured.py` (output models) |
+| `cli/` | The human-facing mirror. ~90 commands across groups. | `main.py` (registry), `agents.py` / `uninstall.py` (install), `compass.py` / `wiki.py` (critic-gated writes) |
 | `memory/` | Tribal memory: record, score, recall, decay. | `scoring.py` (7-signal weights), `promotion.py` (lexical + semantic recall), `store.py` (`TIER_DIRS`) |
 | `compass/` | Per-module 25–35 line navigation guides. | `generator.py`, `critic.py` (blocks writes on failure), `router.py` (`ask_compass`) |
-| `wiki/` | Architecture-doc generator. | `generator.py` (note: runs critic but still writes — different from compass) |
+| `wiki/` | Wiki generation: deterministic stats page (`generator.py`) + the agent-decoupled pipeline — planner (`catalog.py`), manifest (`manifest.py`), queue/promotion pipeline (`pipeline.py`), refine-catalog validator (`refine.py`), Sources-footer parser (`sources.py`). | `pipeline.py:run_wiki_generate` (the MCP/CLI entry) |
 | `knowledge/` | The OKF business-doc store. | `store.py`, `workflow.py` (`doc_type="workflow"`) |
 | `okf/` | Open Knowledge Format: concept + front-matter + conformance + provenance. | `concept.py`, `conformance.py` |
 | `llm/` | **Task queue** — the only LLM boundary. | `tasks.py` (kinds, lifecycle), `client.py` (`FileQueueBackend`) |
@@ -100,8 +100,10 @@ SQLite (.kg) + .knowledge/ markdown bundle, under ~/.cairn/<workspace-key>/
 ### Critic-gated writes (the safety contract)
 - `compass generate` / `compass flow`: critic failure → `sys.exit(1)`, **no
   write**. A hallucinated symbol can never land in a compass doc.
-- `wiki generate`: critic runs, errors are printed, **but the concept still
-  writes** (intentional — never silently lose the body).
+- `wiki generate` (deterministic path): critic runs, errors are printed,
+  **but the concept still writes** (intentional — never silently lose the body).
+- `wiki generate --llm`: nothing writes without the critic — page tasks only
+  promote to `Wiki-Article` concepts on a passing, footer-verified completion.
 - The LLM task queue: every submitted result runs the same deterministic
   critic in `complete_task`.
 

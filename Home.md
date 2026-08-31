@@ -24,7 +24,7 @@ wins over the wiki.
 |---|---|---|
 | Install + first run | [Quickstart](https://github.com/tanlnm512/cairn/blob/main/docs/quickstart.md) | `docs/` |
 | Every CLI command + flag | [CLI reference](https://github.com/tanlnm512/cairn/blob/main/docs/cli-reference.md) | `docs/` |
-| The 27 MCP tools | [MCP tools](https://github.com/tanlnm512/cairn/blob/main/docs/mcp-tools.md) | `docs/` |
+| The 28 MCP tools | [MCP tools](https://github.com/tanlnm512/cairn/blob/main/docs/mcp-tools.md) | `docs/` |
 | Env vars + `cairn.json` | [Configuration](https://github.com/tanlnm512/cairn/blob/main/docs/configuration.md) | `docs/` |
 | 5-layer design | [Architecture](https://github.com/tanlnm512/cairn/blob/main/docs/architecture.md) · [overview](https://github.com/tanlnm512/cairn/blob/main/docs/architecture-overview.md) | `docs/` |
 | SCIP compiler-grade indexes | [SCIP](https://github.com/tanlnm512/cairn/blob/main/docs/scip.md) | `docs/` |

@@ -9,7 +9,38 @@
 
 ---
 
-## [Unreleased] — environment propagation + wiring verification
+## 0.16.1 (2026-08-31) — project wiki generation
+
+**Focus:** cairn can now *grow* a wiki, not just report one — a port of the
+"Generate Project wiki" idea, cairn-native: the graph plans the outline, agents
+write the pages, the critic gates every word.
+
+- **`cairn wiki generate --llm`**: a deterministic catalog planner (overview +
+  top modules ranked by cross-module incoming degree, `--pages` cap) queues one
+  `wiki-page` task per page in the agent-decoupled task queue — cairn still
+  never calls an LLM itself. Task completions are critic-gated (the `## Sources`
+  footer is the wiki quality signal; every backtick and footer entry must
+  resolve in the graph) and promoted as `Wiki-Article` concepts with verified
+  `sources` frontmatter; failing attempts run the bounded revise cycle.
+- **Incremental by construction**: a `.knowledge/_wiki/manifest.json`
+  (`{repo}/{page_id}` rows, atomic writes) skips unchanged+promoted or
+  already-queued pages; `--force` re-queues everything; `wiki status` /
+  `wiki retry` re-queue exactly the failed/dropped pages with fresh chains.
+- **`--refine-catalog`** queues a `wiki-catalog` task so an agent can reorganize
+  the deterministic outline first; entries naming modules absent from the graph
+  revert positionally to the deterministic plan.
+- **New surfaces**: the `wiki_generate` MCP tool (the server is now 28 tools)
+  and a dashboard wiki tab (state badges, rendered markdown + sources via a
+  stdlib escape-first renderer — no new dependency).
+- Also in this release: the dashboard graph tab's curated default view
+  (degree-ranked, tests excluded) with its inspect side panel, deep links from
+  callers/callees/impact rows into the symbol graph, full landing coverage of
+  every sidebar view, and the mypy type check promoted to a hard CI gate.
+
+Spec-driven build: `specs/archive/2026-08-31-wiki-generation/` (20 tasks,
+9 phases, 18 recorded decisions). Tests: 2726 passed.
+
+---
 
 **Focus:** custom `CAIRN_HOME` installs work end-to-end — the root cause of
 [#70](https://github.com/tanlnm512/cairn/issues/70), where a client-spawned
@@ -36,9 +67,7 @@ server silently resolved an empty default store.
 Spec-driven build: `specs/archive/2026-08-28-env-propagation/` (23 tasks,
 6 phases). Tests: 2602 passed.
 
----
-
-## 0.16.0 (2026-08-28) — embedding server backends
+## 0.16.0 (2026-08-28) — env propagation + embedding server backends
 
 **Focus:** embeddings via any OpenAI-compatible `/v1/embeddings` server —
 oMLX, Ollama, LM Studio, llama.cpp, vLLM — with zero torch in the cairn
