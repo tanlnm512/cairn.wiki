@@ -8,50 +8,48 @@
 > No commitment dates. Things move when they're ready. File an issue if a
 > topic below matters to you.
 
+## Recently shipped (context for the themes below)
+
+- **The Rust migration is complete** (0.23.0 → 0.24.0): the engine is a single
+  native binary, the Python runtime is retired, and every dev gate / oracle
+  replay runs through `cargo xtask` (see
+  [Changelog Highlights](./Changelog-Highlights)).
+- Windows x86_64 engine support, native `cairn communities`, and in-engine
+  `.docx`/`.pdf` conversion landed with it.
+
 ## Themes
 
 ### Stabilize toward 1.0
 The pre-1.0 promise: public surfaces (CLI flags, MCP tool signatures,
-knowledge-file layout) should stop shifting. 0.6.x is the shakedown cruise.
+knowledge-file layout) should stop shifting.
 
-- Lock the 27-tool MCP surface; future additions land under new names, no
+- Lock the 26-tool MCP surface; future additions land under new names, no
   silent renames.
 - Freeze `cairn.json` keys + `CAIRN_*` env var names (semver from 1.0).
-- Document the OKF format version contract (currently v0.2) so external tools
-  can rely on the markdown front-matter shape.
+- Document the OKF format version contract so external tools can rely on the
+  markdown front-matter shape.
 
-### Parser coverage
-- **C/C++**: scanner recognizes `.c/.cpp/.h` and header-sniffs, but no
-  tree-sitter parser ships yet (files are recorded as `parse_errors`).
-  Interim: configure a pre-built [SCIP](https://github.com/tanlnm512/cairn/blob/main/docs/scip.md) index. A native parser is the
-  real fix.
-- **Rust**: not in `EXTENSION_MAP` at all today; route via `rust-analyzer scip`
-  for now.
+### Indexing exact-rate
+The structural graph's precision is the product; the levers now:
+
+- Declared-type receiver tracking beyond Kotlin (Java / Go / TS currently
+  ride a capitalized-receiver heuristic).
+- SCIP overlay adoption: the opt-in edges-only import exists; make the
+  merge-rate signal visible when it under-delivers.
+
+### Coverage gaps
 - **Routes / service calls**: route detection is TS/JS-only; service-call
-  detection covers TS/JS/Go/Kotlin/Java. Python (FastAPI), Swift (URLSession),
-  etc. are gaps.
-
-### Indexing correctness
-The audit that produced 0.6.1 surfaced a class of "incremental reindex
-under-refreshes derived state" bugs. Continuing themes:
-
-- Tighten `cairn update` semantics (when it must vs. may rebuild derived
-  indexes) and document the contract explicitly.
-- Better signals when SCIP/tree-sitter merge rates are low (today: silent
-  revert to pure-SCIP).
+  detection covers the JVM/Go/web idioms. Python (FastAPI), Swift
+  (URLSession), Dart, etc. are gaps.
+- C/C++/Objective-C parse via tree-sitter today; deeper call-resolution for
+  large native codebases likely wants the SCIP route.
 
 ### Agent ergonomics
-- Tighten the install template (`_INSTRUCTIONS_BODY`) so fresh AGENTS.md files
-  stay in sync with the committed one (0.6.1 fixed three drifts; the structural
-  fix is a single source of truth the installer reads from).
-- More skill evals for the resolution-aware querying rules.
-
-### Tooling / hygiene
-- `architecture.html` has no regeneration step — it keeps silently rotting
-  against `docs/architecture-overview.md`. Either add a `make arch-html`
-  target or delete the HTML and link to the rendered markdown.
-- One canonical git-hook installer (`scripts/install-hooks.sh` vs.
-  `cairn hooks install` diverge today).
+- Grow the skill-eval suite (`cargo xtask skill-evals` gates it) for the
+  resolution-aware querying rules — `impact --guard` (the name-collision
+  guard) is the newest behavior worth pinning.
+- Keep the shipped `agent_integration` skill references exactly true to the
+  tool surface.
 
 ## Tracking
 

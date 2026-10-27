@@ -1,15 +1,22 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/tanlnm512/cairn/main/docs/assets/logo/cairn-mark.svg" alt="cairn — five stones, five layers" width="160">
+</p>
+
 # cairn
 
 > **Local codebase intelligence system**: structural graph + compass + wiki + agent memory.
-> Runs entirely on your machine. No network calls, no torch in the default install.
+> Runs entirely on your machine. No network calls, no torch, no Python in the engine.
 
 cairn parses your repos with tree-sitter into a precise, language-aware
 **structural graph** (symbols, call edges, definitions, blast radius) stored in
 SQLite, then layers a **compass** (per-module navigation guides), a **wiki**
 (architecture docs), **memory** (decisions / patterns / mistakes / workarounds),
 and a **knowledge** store on top. The same store backs the `cairn` CLI and a
-27-tool MCP server — making it **agent-first**: your coding agents query one
+**26-tool MCP server** — making it **agent-first**: your coding agents query one
 local source of truth instead of re-reading the whole repo every turn.
+
+The engine is a single native binary (Rust); the PyPI wheel, Homebrew tap, and
+release tarballs all ship the same `cairn` executable.
 
 ---
 
@@ -22,17 +29,16 @@ wins over the wiki.
 
 | Topic | Read this | Lives in |
 |---|---|---|
-| Install + first run | [Quickstart](https://github.com/tanlnm512/cairn/blob/main/docs/quickstart.md) | `docs/` |
+| Install + first run | [README](https://github.com/tanlnm512/cairn#readme) (install + quickstart) | repo root |
 | Every CLI command + flag | [CLI reference](https://github.com/tanlnm512/cairn/blob/main/docs/cli-reference.md) | `docs/` |
-| The 28 MCP tools | [MCP tools](https://github.com/tanlnm512/cairn/blob/main/docs/mcp-tools.md) | `docs/` |
-| Env vars + `cairn.json` | [Configuration](https://github.com/tanlnm512/cairn/blob/main/docs/configuration.md) | `docs/` |
-| 5-layer design | [Architecture](https://github.com/tanlnm512/cairn/blob/main/docs/architecture.md) · [overview](https://github.com/tanlnm512/cairn/blob/main/docs/architecture-overview.md) | `docs/` |
-| SCIP compiler-grade indexes | [SCIP](https://github.com/tanlnm512/cairn/blob/main/docs/scip.md) | `docs/` |
-| Resolution labels + worked example | [walkthrough](https://github.com/tanlnm512/cairn/blob/main/docs/examples/resolution-walkthrough.md) | `docs/` |
-| Performance methodology | [Benchmarks](https://github.com/tanlnm512/cairn/blob/main/docs/benchmarks.md) | `docs/` |
+| The 26 MCP tools | [MCP tools](https://github.com/tanlnm512/cairn/blob/main/docs/mcp-tools.md) | `docs/` |
+| Indexing, parsers, resolution, SCIP overlay | [Indexing](https://github.com/tanlnm512/cairn/blob/main/docs/indexing.md) | `docs/` |
+| Layer design + crate map | [Architecture](https://github.com/tanlnm512/cairn/blob/main/docs/architecture.md) | `docs/` |
+| Daemon / dashboard serving | [Deployment](https://github.com/tanlnm512/cairn/blob/main/docs/deployment.md) | `docs/` |
+| Env vars + `cairn.json` keys | [README config section](https://github.com/tanlnm512/cairn#readme) + `cairn config --json` | repo root |
 | Full release history | [CHANGELOG](https://github.com/tanlnm512/cairn/blob/main/CHANGELOG.md) | repo root |
 
-> **Tip:** replace `main` in those URLs with a specific tag (e.g. `v0.6.1`) to
+> **Tip:** replace `main` in those URLs with a specific tag (e.g. `v0.24.1`) to
 > read the docs exactly as they shipped with that release.
 
 ---
@@ -43,7 +49,7 @@ wins over the wiki.
 |---|---|
 | **Home** (this page) | Navigation + pointer to `docs/` |
 | [Roadmap](./Roadmap) | Near-term plans + tracked issues. Changes every release. |
-| [Contributing & Codebase Map](./Contributing-&-Codebase-Map) | Contributor tour of `src/cairn/*` — where to start reading. |
+| [Contributing & Codebase Map](./Contributing-&-Codebase-Map) | Contributor tour of the Rust workspace — where to start reading. |
 | [FAQ & Troubleshooting](./FAQ-&-Troubleshooting) | Common errors, install issues per client, known gaps. |
 | [Changelog Highlights](./Changelog-Highlights) | Curated, human-readable release summaries (full log in `CHANGELOG.md`). |
 
@@ -51,7 +57,10 @@ wins over the wiki.
 
 ## Quick links
 
-- **Install:** `pip install cairn-intel` (see [Quickstart](https://github.com/tanlnm512/cairn/blob/main/docs/quickstart.md))
+- **Install:** `brew install tanlnm512/cairn/cairn` · `pip install cairn-intel`
+  (or `uv tool install` / `pipx install`) · from a clone:
+  `cargo install --path rust/crates/cairn-cli`
+- **Upgrade:** `cairn upgrade` updates pip/pipx/uv installs in place
 - **Report a bug / request a feature:** [GitHub Issues](https://github.com/tanlnm512/cairn/issues)
 - **Report a security issue:** [SECURITY.md](https://github.com/tanlnm512/cairn/blob/main/SECURITY.md) (private advisory, not a public issue)
 - **Contribute:** [CONTRIBUTING.md](https://github.com/tanlnm512/cairn/blob/main/CONTRIBUTING.md) + [this wiki's contributing page](./Contributing-&-Codebase-Map)

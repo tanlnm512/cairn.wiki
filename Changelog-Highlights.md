@@ -9,6 +9,84 @@
 
 ---
 
+## 0.24.x (2026-10-26) — the Python tail is gone; the wheel *is* the engine
+
+**0.24.0** retires the Python runtime end to end: the PyPI wheel's only payload
+is the native `cairn` executable (`pip`/`pipx`/`uv tool install` run the engine
+directly), `src/cairn/` is deleted, and CI drops the mypy/bandit-over-src legs.
+Along for the ride: native `cairn communities` (seeded, deterministic Louvain in
+the engine), **Windows x86_64 engine support** (win_amd64 wheel + msvc tarball,
+CI windows leg), in-engine `.docx`/`.pdf` conversion for
+`knowledge ingest --file` (the high-fidelity AGPL PDF converter moved to the
+optional `cairn-intel-ingest` package), daemon connection reuse (small-store
+tool p95 up to 3.5×), and `make ci-local` — GitHub's workflows mirrored in
+Apple containers. **0.24.1** fixes the sdist's missing `LICENSE` (source builds
+work again).
+
+---
+
+## 0.23.x (2026-10-20 → 10-25) — the Rust engine takes over
+
+**0.23.0** is the rust migration's first full campaign: a six-crate workspace
+(store / parse / build / query / daemon / cli), an rmcp Streamable-HTTP daemon
+serving all 26 tools golden-equal against pinned store snapshots, the rayon
+build path (15 grammars, resolver triage, streaming closure, incremental graft,
+SCIP import), the clap CLI byte-compatible on the machine contracts, and a rust
+CI leg. **Breaking:** the MCP server speaks Streamable HTTP only — one shared
+loopback daemon on `:9876`; stdio and SSE are gone, registrations are URL + API
+key. The release also lands two full-coverage audit-fix campaigns (data-loss
+guards, agent-install schema conformance, read-only enforcement, CSRF closure)
+and slims `docs/` to the operationally referenced pages.
+
+**0.23.1** bundles the engine binary into the PyPI wheels (exec-shim binding)
+and removes the Python engine — the Rust goldens are the spec of record.
+Incremental updates now match fresh builds (receiver/arity signals, cross-repo
+incoming-edge repair), and `install-agents` client schemas are verified against
+each agent's official docs.
+
+---
+
+## 0.22.0 (2026-10-10) — conformance matrix, Rust joins the languages
+
+`docs/indexing.md` gains a parser conformance matrix — one row per
+golden-fixtured language, green or carrying an explicit tier mark — with
+**Rust joining as the 15th indexed language**. The pyright upgrade pass becomes
+budgeted and on by default (`lsp.budget_seconds` / `lsp.edge_budget` in
+`cairn.json`), resuming from where the budget stopped it.
+
+---
+
+## 0.21.x (2026-09-17 → 09-29) — memory grows teeth
+
+**0.21.0** is the biggest feature wave of the Python era: **bi-temporal memory**
+(`valid_from`/`valid_until`, `--as-of` recall, auto-expiring memories with
+successor links), **multi-agent memory sharing** (`cairn memory share`),
+**taint analysis** (`cairn taint`), a closed **review loop** (`cairn review
+--base`), **`cairn pack`** token-budgeted context blocks, **cross-repo
+federation** (`federated_search`, inventory → 25 tools), **`cairn blast`**
+(diff blast radius), **`cairn map`** (`repo_map` MCP), `file_api`, `cairn
+grep`, the **VS Code extension**, and query-time freshness probes on every
+graph tool. **0.21.1** redesigns SCIP support as an opt-in edges-only overlay
+with an additive `edges.source` provenance column. **0.21.2** sweeps the test
+suite under the one-owner-test rule and refreshes dashboard memory/knowledge
+views.
+
+---
+
+## 0.17–0.20 (2026-09-02 → 09-13) — the dashboard grows up
+
+A run of dashboard-first releases: the workspace selector shell (0.17.0), the
+database view (schema as an interactive relationship graph, 0.18.0), the
+`/knowledge` catalog (0.19.0), the graph tab drawing the whole picture +
+`visualize_graph` riding the same viz layer (0.20.0), SCIP ingestion and
+parser-emitted binding signals for all fourteen languages (0.20.1), and
+multivector embeddings (`name`, `docstring`) with resolution-share stats
+(0.20.2). Wiki pages also gained trust context in **0.16.3**: every promoted
+page records the HEAD sha it was generated at, and `wiki status` /
+dashboard views mark it fresh or stale.
+
+---
+
 ## 0.16.2 (2026-08-31) — live mermaid in the wiki
 
 Wiki pages' ```mermaid fences now render as actual diagrams in the dashboard
