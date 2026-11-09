@@ -35,6 +35,7 @@ wins over the wiki.
 | Indexing, parsers, resolution, SCIP overlay | [Indexing](https://github.com/tanlnm512/cairn/blob/main/docs/indexing.md) | `docs/` |
 | Layer design + crate map | [Architecture](https://github.com/tanlnm512/cairn/blob/main/docs/architecture.md) | `docs/` |
 | Daemon / dashboard serving | [Deployment](https://github.com/tanlnm512/cairn/blob/main/docs/deployment.md) | `docs/` |
+| Business-flow reference (F1–F9), charts, test coverage per flow | [Flow reference](https://github.com/tanlnm512/cairn/blob/main/docs/flows/index.md) | `docs/flows/` |
 | Env vars + `cairn.json` keys | [README config section](https://github.com/tanlnm512/cairn#readme) + `cairn config --json` | repo root |
 | Full release history | [CHANGELOG](https://github.com/tanlnm512/cairn/blob/main/CHANGELOG.md) | repo root |
 
