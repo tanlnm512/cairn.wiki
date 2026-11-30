@@ -8,14 +8,14 @@
 ## TL;DR — getting started
 
 The engine is a Rust workspace (`rust/crates/*`, cargo manifest at the repo
-root); Python survives only in the optional converter package
-(`packaging/cairn-intel-ingest`) and its fixtures.
+root); Python is gone from the tree outside test corpora, and the PyPI wheel
+wraps the native binary (maturin `bindings = "bin"`).
 
 ```bash
 cargo test --manifest-path Cargo.toml --workspace   # the suite CI runs
 cargo fmt --all && cargo clippy --workspace --all-targets -- -D warnings
 cargo xtask comment-style                           # the comment/docstring ratchet
-uv run pre-commit run --all-files                   # Layer 0 gate (needs uv sync --extra dev)
+prek run --all-files                                # Layer 0 gate (hooks: prek install)
 ```
 
 Dev tooling lives in the `xtask` crate (`cargo xtask …`): the parity and
@@ -56,11 +56,46 @@ agents →│  MCP daemon (26 tools, Streamable HTTP :9876)│← humans (cairn 
 
 ---
 
+## Architecture at a glance
+
+Two tiers over one store — full prose in
+[docs/architecture.md](https://github.com/tanlnm512/cairn/blob/main/docs/architecture.md),
+drawn as diagrams at seven zoom levels in
+[architecture-diagrams.md](https://github.com/tanlnm512/cairn/blob/main/docs/architecture-diagrams.md)
+(the [HTML edition](https://github.com/tanlnm512/cairn/blob/main/docs/diagrams/architecture.html)
+— that page's text with every figure rendered — opens from a checkout).
+
+- **Surfaces** — the MCP daemon (`cairn-daemon`: Streamable HTTP `:9876`,
+  26 tools), the CLI (`cairn-cli`), and the dashboard (`:8765`, read-only).
+- **Core engines** — graph (`cairn-store` + `cairn-build` + `cairn-parse`);
+  retrieval, knowledge & memory, compass & wiki (`cairn-query`).
+
+Crate dependency order: `cairn-store` is the floor; `cairn-query` → store;
+`cairn-build` → parse, query, store; `cairn-daemon` → query, store;
+`cairn-cli` → everything.
+
+<img src="https://raw.githubusercontent.com/wiki/tanlnm512/cairn/images/crate-architecture.png" alt="Six crates, one direction of dependence: cairn-cli on top; cairn-daemon and cairn-build above cairn-query and cairn-parse; cairn-store as the floor that every other crate reaches" width="960">
+
+Runtime model:
+
+- One daemon serves one workspace's store; `cairn connect` reuses a healthy
+  daemon only when `/healthz` reports the same `store_id` and version.
+- One writer at a time: builds, incremental writers, and `sync` repair take
+  the flock `build_lock`.
+- A full build stages a fresh `.kg.tmp` and swaps it in atomically, carrying
+  the telemetry tables and embeddings across.
+- CLI reads repair drifted files before answering, and defer behind a
+  stale-graph banner while a build holds the lock.
+- Telemetry is local and best-effort; `CAIRN_TELEMETRY=off` disables it.
+  Nothing leaves the machine.
+
+---
+
 ## Where to start reading by intent
 
 | I want to… | Start in | Key files |
 |---|---|---|
-| Add / fix an MCP tool | `rust/crates/cairn-daemon/` | `server.rs` (wire + boot tool-count assertion), `tools.rs` (dispatch); the logic lives in `cairn-query`'s `tools_*.rs` |
+| Add / fix an MCP tool | `rust/crates/cairn-daemon/` | `server.rs` (wire), `tools.rs` (dispatch); the 26-tool catalog is pinned by the parity goldens replaying `tools/list`; the logic lives in `cairn-query`'s `tools_*.rs` |
 | Add a new language parser | `rust/crates/cairn-parse/` | `registry.rs`, the `parser_*.rs` families (jvm/web/script/apple/sys) + the generic tree-sitter tier; then `cairn-build/scanner.rs` |
 | Change how edges resolve | `rust/crates/cairn-build/resolver.rs` | tiered resolution; labels `exact` / `ambiguous` / `unresolved` |
 | Change build / update behavior | `rust/crates/cairn-build/` | `builder.rs` (full build, staged swap), `incremental.rs` (`cairn update`), `closure.rs` + `dataflow.rs` (derived indexes) |
@@ -81,11 +116,8 @@ agents →│  MCP daemon (26 tools, Streamable HTTP :9876)│← humans (cairn 
 | `cairn-store` | The `.kg` schema: DDL, connection factory (bundled SQLite + FTS5 + sqlite-vec), vec0 helpers, build lock, staged swap, canonical dump for parity diffs. | `schema.rs`, `dump.rs`, `swap.rs` |
 | `cairn-query` | The tool layer over the store: graph/federation/nav/flow/km tool modules, blast, grep, review, ingest, skillgen, the task queue. | `tools_*.rs`, `tasks.rs` |
 | `cairn-daemon` | The agent-facing API: Streamable-HTTP MCP server (26 tools), bearer-key auth, connection pooling, lifecycle (launchd / pidfile), `/healthz`. | `server.rs`, `tools.rs`, `lifecycle.rs` |
-| `cairn-cli` | The human-facing mirror (~100 commands, clap) + agent install/hooks + the dashboard (minijinja + embedded assets) + vendored templates. | `cli.rs`, `cmds_*.rs`, `agent_install.rs` |
+| `cairn-cli` | The human-facing mirror (the clap command tree, documented in [docs/cli-reference.md](https://github.com/tanlnm512/cairn/blob/main/docs/cli-reference.md)) + agent install/hooks + the dashboard (minijinja + embedded assets) + vendored templates. | `cli.rs`, `cmds_*.rs`, `agent_install.rs` |
 | `xtask` | Dev tooling: gates, oracle replays, perf harnesses, release-contract tests. | `main.rs` (dispatch) |
-
-Optional converter package: `packaging/cairn-intel-ingest/` (high-fidelity PDF
-conversion; used automatically when importable).
 
 ---
 

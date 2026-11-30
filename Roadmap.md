@@ -16,6 +16,12 @@
   [Changelog Highlights](./Changelog-Highlights)).
 - Windows x86_64 engine support, native `cairn communities`, and in-engine
   `.docx`/`.pdf` conversion landed with it.
+- **0.25.x** rounded out the surfaces: embeddings survive full builds and
+  `cairn update` re-embeds changed symbols, every MCP call lands a telemetry
+  row, the optional `local-embed` feature adds in-process bge-m3 + rerank,
+  the flow reference (F1–F9) landed under `docs/flows/`, and the install
+  channels came home — the standalone installer and the PyPI bin wheel
+  returned, with a channel-detecting `cairn upgrade`.
 
 ## Themes
 
@@ -46,8 +52,8 @@ The structural graph's precision is the product; the levers now:
 
 ### Agent ergonomics
 - Grow the skill-eval suite (`cargo xtask skill-evals` gates it) for the
-  resolution-aware querying rules — `impact --guard` (the name-collision
-  guard) is the newest behavior worth pinning.
+  resolution-aware querying rules — the batch symbol lookups and compact
+  wire mode (0.25.1) are the newest behaviors worth pinning.
 - Keep the shipped `agent_integration` skill references exactly true to the
   tool surface.
 

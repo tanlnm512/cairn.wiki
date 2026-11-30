@@ -19,12 +19,16 @@ cairn update     # later: only changed files
 They all ship the same native engine binary:
 
 ```bash
-brew install tanlnm512/cairn/cairn     # Homebrew tap
-pip install cairn-intel                # PyPI wheel (uv tool / pipx work too)
-cairn upgrade                         # updates pip/pipx/uv installs in place
+curl -LsSf https://raw.githubusercontent.com/tanlnm512/cairn/main/scripts/install.sh | sh
+                                       # standalone installer (macOS / Linux / Git Bash)
+pip install cairn-intel                # PyPI bin wheel (uv tool / pipx work too)
+cargo binstall --git https://github.com/tanlnm512/cairn cairn-cli
+                                       # or: cargo install --git … (build from source)
+cairn upgrade                          # detects the channel and runs its upgrade command
 ```
 
-From a clone: `cargo install --path rust/crates/cairn-cli`.
+From a clone: `./scripts/install.sh`. Release tarballs are on the
+[releases page](https://github.com/tanlnm512/cairn/releases).
 
 ### Where does the graph live?
 Under `~/.cairn/<workspace-key>/` by default. Override with `CAIRN_HOME`,
@@ -88,15 +92,16 @@ stdio/SSE registrations. On non-macOS the daemon runs detached with a pidfile
 
 ### How many MCP tools are there?
 **26**, across 4 layers: graph + federation (13), knowledge base + compass
-(5), memory (2), knowledge docs + wiki (6). The server asserts the count at
-boot; a mismatch fails fast. See
+(5), memory (2), knowledge docs + wiki (6). The catalog is pinned by the
+parity goldens, which replay `tools/list` against the daemon. See
 [mcp-tools.md](https://github.com/tanlnm512/cairn/blob/main/docs/mcp-tools.md).
 
 ### An MCP tool rejects a parameter the docs mention
-Check whether the doc is describing the **library layer** vs the **MCP
-surface**. For example, `kind=` filtering on `get_callers`/`get_callees`
-exists in the CLI, but the MCP wrappers don't expose it. Open an issue if the
-gap surprises you.
+Check whether the doc is describing the **CLI** vs the **MCP surface**. For
+example, the memory lifecycle verbs (`cairn memory
+digest|evolve|promote|demote|forget|decay`) are CLI-only — the MCP surface has
+only `record_memory` and `recall_memory`. Open an issue if the gap surprises
+you.
 
 ### `explore` returns semantic hits even with `CAIRN_FUSION=0`
 `CAIRN_FUSION=0` only disables the RRF blend inside `semantic_search`.
@@ -108,12 +113,17 @@ seeds, regardless of fusion. This is by design (sparse-query recall).
 ## Performance
 
 ### Semantic search results look weak / `cairn doctor` warns about the embedder
-The binary ships no local inference: the default backend is a dependency-free
-hash embedder (token-overlap vectors), which `cairn doctor` flags while it is
-active. Point `CAIRN_EMBED_BACKEND` at a local OpenAI-compatible embeddings
-server (`omlx`, `ollama`, or `server` + `CAIRN_EMBED_BASE_URL`) for
-bge-m3-class vectors — no model download happens inside cairn. No cross-encoder
-reranker ships in this build (`cairn download-reranker` says so).
+The binary ships no local inference by default; `CAIRN_EMBED_BACKEND` picks
+between three backends — `local`/`hash` (the default: a dependency-free
+token-overlap embedder, which `cairn doctor` flags while it is active), an
+OpenAI-compatible embeddings server (`omlx`, `ollama`, or `server` +
+`CAIRN_EMBED_BASE_URL` for bge-m3-class vectors; no model download happens
+inside cairn), or `native` (in-process bge-m3, `local-embed` feature builds
+only, warmed once with `cairn embed --download-model`). The optional
+cross-encoder rerank stage of `semantic_search` is part of the same
+`local-embed` feature (`CAIRN_RERANK=1` or the tool's `rerank` argument);
+default builds keep the fused order, and the old `cairn download-reranker`
+command is gone.
 
 ### `cairn build` is slow on a huge repo
 Tune `CAIRN_WORKERS` (default = CPU count), and use `cairn.json` `exclude` /

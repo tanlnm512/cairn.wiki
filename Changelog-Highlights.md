@@ -9,7 +9,63 @@
 
 ---
 
-## 0.24.x (2026-10-26) — the Python tail is gone; the wheel *is* the engine
+## [Unreleased] — the diagram atlas and an honesty pass
+
+- `docs/architecture-diagrams.md`: the architecture drawn at seven zoom
+  levels, every figure rendered as an SVG; `docs/diagrams/architecture.html`
+  is the HTML edition (the architecture text plus every figure).
+- The reference docs follow the code again, and the README's environment
+  table lists five more knobs the engine reads.
+- MCP `impact_analysis` honours `CAIRN_REPO_NAMESPACES`.
+- A keyless daemon rejects a forged `Host` header, closing the DNS-rebinding
+  path.
+- The never-written `pending_sync` table is dropped, along with `serve
+  --stateless` and other engine surface with no caller.
+- Tests no longer depend on the machine they run on.
+
+---
+
+## 0.25.x (2026-11-11 → 11-25) — the channels come home, the engine grows surfaces
+
+**0.25.0** is the big one: embeddings survive a full build (stable-identity
+carry-over — 41,660 rows preserved on cairn itself), `cairn update` re-embeds
+changed symbols (hash builds report the embed debt instead), MCP telemetry is
+back (every dispatched call lands a `tool_metrics` row), and the optional
+`local-embed` feature build adds in-process bge-m3 embeddings plus a
+cross-encoder rerank stage. The flow reference (`docs/flows/`, stable F1–F9
+IDs) and a SCIP overlay maturation pass (`external` resolution,
+store-generated indexes, opt-in `scip.commands`, stale-index guard) land
+alongside a security wave: the dashboard's Host-header DNS-rebinding hole
+closes, `/healthz` carries a `store_id` + version reuse handshake, and the
+six write tools need a key or `--allow-writes`. Breaking: callers/callees/
+def/impact resolve through one shared definition ladder, and CLI `callers`
+retry fuzzy automatically.
+
+**0.25.1** is the agent-ergonomics release: shared skills, slash commands,
+and subagents install once into a `.agents/` hub (symlinked per client,
+broken hook paths repaired), `serve --compact` trims the MCP wire,
+`find_definition`/`get_callers`/`get_callees`/`impact_analysis` accept
+batches, `explore` grows source/budget controls, and CLI query commands
+record `tool_metrics` too (`cairn metrics --tokens`).
+
+**0.25.2** brings the install channels home: a checksum-verified standalone
+installer (`scripts/install.sh`) and the PyPI bin wheel return (Trusted
+Publishing). **0.25.3**/0.25.4 resurrect `cairn upgrade` — channel-detecting
+from the installed files — and fix the cargo-binstall probe that never
+detected an installed binstall.
+
+**0.25.5–0.25.7** is a correctness sweep on the build and doctor paths:
+builds and updates record `build_runs` (doctor's freshness check reads them),
+the dense leg of server-backed `semantic_search` works again (it had been
+silently failing on every query), the embedding carry-over is hardened
+(span-paired, single-transaction, per-file join), repository ids stop going
+missing (empty id, trailing `..`, symlinked workspaces), `cairn report`'s
+dead quality-gates section and `xtask audit-status`/`kg-dump` are removed,
+and "not found" CLI lookups stop poisoning doctor's tool-health stats.
+
+---
+
+## 0.24.x (2026-10-26 → 10-29) — the Python tail is gone; the wheel *is* the engine
 
 **0.24.0** retires the Python runtime end to end: the PyPI wheel's only payload
 is the native `cairn` executable (`pip`/`pipx`/`uv tool install` run the engine
@@ -21,7 +77,13 @@ CI windows leg), in-engine `.docx`/`.pdf` conversion for
 optional `cairn-intel-ingest` package), daemon connection reuse (small-store
 tool p95 up to 3.5×), and `make ci-local` — GitHub's workflows mirrored in
 Apple containers. **0.24.1** fixes the sdist's missing `LICENSE` (source builds
-work again).
+work again). **0.24.2** cuts the packaging tail: the PyPI wheel channel
+retires (Homebrew, `cargo binstall --git`, and the tarballs become the
+channels) and `cairn upgrade` goes with it; `cairn impact --guard` replaces
+the skill's Python `impact_guard.py` helper; dev tooling consolidates under
+`cargo xtask`, the commit gates move to prek, and the python-only CI legs
+drop; the `cairn-intel-ingest` PDF sidecar is deleted — `.docx`/PDF
+conversion runs fully native.
 
 ---
 
@@ -323,14 +385,14 @@ Full detail for every version is in
 
 ## How releases work
 
-cairn uses tag-triggered PyPI Trusted Publishing (no API tokens):
+Tag-triggered workflows do the publishing; `cargo xtask bump` does the bump:
 
-1. CHANGELOG `[Unreleased]` → `[X.Y.Z] - YYYY-MM-DD`; bump `pyproject.toml` +
-   `src/cairn/__init__.py`.
-2. Commit `release: X.Y.Z`, merge to `main`.
-3. `git tag vX.Y.Z && git push origin vX.Y.Z`.
-4. `.github/workflows/release.yml` builds wheel + sdist, publishes to PyPI,
-   cuts a GitHub Release.
+1. CHANGELOG `[Unreleased]` → `[X.Y.Z] - YYYY-MM-DD`.
+2. `cargo xtask bump` moves the Cargo workspace version, `Cargo.lock` and
+   `pyproject.toml` together, commits, and tags `vX.Y.Z`.
+3. Pushing the tag runs the release workflows: `release.yml` builds the
+   wheel + sdist, publishes to PyPI (Trusted Publishing, no API tokens), and
+   cuts the GitHub Release; the platform binary tarballs attach alongside.
 
 See [docs/release-checklist.md](https://github.com/tanlnm512/cairn/blob/main/docs/release-checklist.md)
 for the pre-release pass each tag runs through.

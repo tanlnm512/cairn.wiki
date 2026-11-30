@@ -5,7 +5,8 @@
 # cairn
 
 > **Local codebase intelligence system**: structural graph + compass + wiki + agent memory.
-> Runs entirely on your machine. No network calls, no torch, no Python in the engine.
+> Runs entirely on your machine. No network calls by default (an optional
+> embeddings server is the only outbound path), no torch, no Python in the engine.
 
 cairn parses your repos with tree-sitter into a precise, language-aware
 **structural graph** (symbols, call edges, definitions, blast radius) stored in
@@ -15,8 +16,11 @@ and a **knowledge** store on top. The same store backs the `cairn` CLI and a
 **26-tool MCP server** — making it **agent-first**: your coding agents query one
 local source of truth instead of re-reading the whole repo every turn.
 
-The engine is a single native binary (Rust); the PyPI wheel, Homebrew tap, and
-release tarballs all ship the same `cairn` executable.
+The engine is a single native binary (Rust); the standalone installer, the
+PyPI wheel, `cargo binstall --git` / `cargo install --git`, and the release
+tarballs all ship the same `cairn` executable.
+
+<img src="https://raw.githubusercontent.com/wiki/tanlnm512/cairn/images/readme-architecture.png" alt="cairn architecture: AI coding agents reach three surfaces — the MCP server over Streamable HTTP, the CLI and the dashboard — that share one local SQLite store; an LLM task queue runs off-path and writes only through a deterministic critic gate" width="960">
 
 ---
 
@@ -34,12 +38,13 @@ wins over the wiki.
 | The 26 MCP tools | [MCP tools](https://github.com/tanlnm512/cairn/blob/main/docs/mcp-tools.md) | `docs/` |
 | Indexing, parsers, resolution, SCIP overlay | [Indexing](https://github.com/tanlnm512/cairn/blob/main/docs/indexing.md) | `docs/` |
 | Layer design + crate map | [Architecture](https://github.com/tanlnm512/cairn/blob/main/docs/architecture.md) | `docs/` |
+| The architecture as diagrams (7 zoom levels), or as one HTML page | [Architecture diagrams](https://github.com/tanlnm512/cairn/blob/main/docs/architecture-diagrams.md) · [HTML edition](https://github.com/tanlnm512/cairn/blob/main/docs/diagrams/architecture.html) (the architecture text with every figure rendered; opens from a checkout) | `docs/` |
 | Daemon / dashboard serving | [Deployment](https://github.com/tanlnm512/cairn/blob/main/docs/deployment.md) | `docs/` |
 | Business-flow reference (F1–F9), charts, test coverage per flow | [Flow reference](https://github.com/tanlnm512/cairn/blob/main/docs/flows/index.md) | `docs/flows/` |
 | Env vars + `cairn.json` keys | [README config section](https://github.com/tanlnm512/cairn#readme) + `cairn config --json` | repo root |
 | Full release history | [CHANGELOG](https://github.com/tanlnm512/cairn/blob/main/CHANGELOG.md) | repo root |
 
-> **Tip:** replace `main` in those URLs with a specific tag (e.g. `v0.24.1`) to
+> **Tip:** replace `main` in those URLs with a specific tag (e.g. `v0.25.7`) to
 > read the docs exactly as they shipped with that release.
 
 ---
@@ -58,10 +63,13 @@ wins over the wiki.
 
 ## Quick links
 
-- **Install:** `brew install tanlnm512/cairn/cairn` · `pip install cairn-intel`
-  (or `uv tool install` / `pipx install`) · from a clone:
-  `cargo install --path rust/crates/cairn-cli`
-- **Upgrade:** `cairn upgrade` updates pip/pipx/uv installs in place
+- **Install:** `curl -LsSf https://raw.githubusercontent.com/tanlnm512/cairn/main/scripts/install.sh | sh`
+  · `pip install cairn-intel` (or `uv tool install` / `pipx install`) ·
+  `cargo binstall --git https://github.com/tanlnm512/cairn cairn-cli` (or
+  `cargo install --git …` to build from source) · from a clone:
+  `./scripts/install.sh`
+- **Upgrade:** `cairn upgrade` detects the install channel from the installed
+  files (installer, uv, pipx, pip, or cargo) and runs the matching command
 - **Report a bug / request a feature:** [GitHub Issues](https://github.com/tanlnm512/cairn/issues)
 - **Report a security issue:** [SECURITY.md](https://github.com/tanlnm512/cairn/blob/main/SECURITY.md) (private advisory, not a public issue)
 - **Contribute:** [CONTRIBUTING.md](https://github.com/tanlnm512/cairn/blob/main/CONTRIBUTING.md) + [this wiki's contributing page](./Contributing-&-Codebase-Map)
