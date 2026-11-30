@@ -98,10 +98,11 @@ parity goldens, which replay `tools/list` against the daemon. See
 
 ### An MCP tool rejects a parameter the docs mention
 Check whether the doc is describing the **CLI** vs the **MCP surface**. For
-example, the memory lifecycle verbs (`cairn memory
-digest|evolve|promote|demote|forget|decay`) are CLI-only — the MCP surface has
-only `record_memory` and `recall_memory`. Open an issue if the gap surprises
-you.
+example, the memory lifecycle and maintenance verbs (`cairn memory promote`,
+`demote`, `evolve`, `forget`, `decay`, `purge`) are CLI-only — the MCP surface
+has only `record_memory` and `recall_memory`; the full list is in
+[cli-reference.md](https://github.com/tanlnm512/cairn/blob/main/docs/cli-reference.md#memory).
+Open an issue if the gap surprises you.
 
 ### `explore` returns semantic hits even with `CAIRN_FUSION=0`
 `CAIRN_FUSION=0` only disables the RRF blend inside `semantic_search`.
